@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CapyAP slides</title>
+<link rel="stylesheet" href="/styles.css" />
+<style>
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body { background: radial-gradient(1400px 700px at 20% 0%, #f3e4cf 0%, transparent 60%), var(--bg); }
+  .slide { display: none; width: 1920px; height: 1080px; padding: 90px 120px; box-sizing: border-box; position: relative; }
+  .slide.on { display: block; }
+  .kicker { font-size: 26px; color: var(--pond); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .big { font-size: 128px; font-weight: 800; color: var(--fur-dark); letter-spacing: -3px; margin: 0; line-height: 1; }
+  .big span { color: var(--pond); }
+  .sub { font-size: 44px; color: #5b4c3e; margin: 18px 0 0; font-weight: 500; }
+  .row { display: flex; gap: 18px; margin-top: 56px; flex-wrap: wrap; }
+  .badge { font-size: 30px; padding: 14px 26px; border-radius: 999px; background: white; border: 2px solid var(--line); font-weight: 700; }
+  .badge.c { color: #111; } .badge.m { color: #00684a; } .badge.a { color: #5b3df5; }
+  .title-capy { position: absolute; right: 120px; top: 230px; width: 760px; }
+  .title-capy svg { width: 100%; height: auto; }
+  .tag { position: absolute; left: 120px; bottom: 90px; font-size: 30px; color: var(--muted); font-style: italic; }
+
+  /* architecture */
+  h2.st { font-size: 64px; margin: 0 0 8px; color: var(--ink); display: block; }
+  .lede { font-size: 30px; color: #5b4c3e; margin: 0 0 40px; }
+  .arch { display: grid; grid-template-columns: 1fr 160px 1fr 160px 1fr; align-items: center; gap: 0; }
+  .box { background: white; border: 3px solid var(--line); border-radius: 26px; padding: 26px 28px; box-shadow: 0 6px 0 rgba(0,0,0,0.03); }
+  .box h3 { margin: 0 0 10px; font-size: 34px; color: var(--ink); }
+  .box p { margin: 6px 0; font-size: 24px; color: #5b4c3e; line-height: 1.35; }
+  .box.coder { border-color: #222; }
+  .box.capy { border-color: var(--pond); }
+  .box.mongo { border-color: #00a35c; }
+  .box.archil { border-color: #6d5bf5; margin-top: 26px; }
+  .arrow { text-align: center; font-size: 60px; color: var(--fur); font-weight: 800; }
+  .arrow small { display: block; font-size: 18px; color: var(--muted); font-weight: 600; }
+  .pillrow { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .mini { font-size: 20px; padding: 6px 12px; border-radius: 10px; font-weight: 700; }
+  .mini.deny { background: var(--deny); color: white; } .mini.allow { background: var(--ok-soft); color: var(--ok); } .mini.rewrite { background: var(--warn); color: white; }
+
+  /* close */
+  .stats { display: flex; gap: 40px; margin-top: 50px; }
+  .stat { background: white; border: 3px solid var(--line); border-radius: 28px; padding: 30px 44px; }
+  .stat .n { font-size: 96px; font-weight: 800; color: var(--ok); line-height: 1; }
+  .stat .l { font-size: 28px; color: var(--muted); margin-top: 8px; }
+  .close-capy { position: absolute; right: 110px; top: 120px; width: 520px; }
+</style>
+</head>
+<body>
+<template id="capySvg">
+  <svg class="capy chill" viewBox="0 0 230 170" role="img" aria-label="Capy">
+    <ellipse class="pond" cx="118" cy="150" rx="104" ry="15" />
+    <path class="ripple" d="M30 150 q10 -6 20 0 t20 0" />
+    <path class="ripple r2" d="M160 153 q10 -6 20 0 t20 0" />
+    <g class="body-group">
+      <rect class="leg" x="74" y="122" width="17" height="22" rx="7" />
+      <rect class="leg" x="104" y="126" width="17" height="20" rx="7" />
+      <rect class="leg" x="160" y="126" width="17" height="20" rx="7" />
+      <rect class="leg" x="186" y="122" width="17" height="22" rx="7" />
+      <ellipse class="body" cx="138" cy="102" rx="78" ry="42" />
+      <ellipse class="back" cx="150" cy="84" rx="58" ry="20" />
+      <g class="head">
+        <rect class="skull" x="30" y="46" width="86" height="66" rx="30" />
+        <rect class="snout" x="20" y="74" width="54" height="38" rx="17" />
+        <ellipse class="ear" cx="100" cy="47" rx="9" ry="6" />
+        <ellipse class="nostril" cx="31" cy="86" rx="3.2" ry="2.2" />
+        <ellipse class="nostril" cx="41" cy="84" rx="3.2" ry="2.2" />
+        <path class="mouth" d="M30 100 q8 6 16 0" />
+        <path class="eye-closed" d="M70 70 q7 -6 14 0" />
+        <path class="eye-happy" d="M70 71 q7 -9 14 0" />
+        <ellipse class="blush" cx="66" cy="88" rx="7" ry="4" />
+      </g>
+      <g class="yuzu">
+        <circle cx="80" cy="36" r="12" />
+        <circle class="dot" cx="76" cy="33" r="1" /><circle class="dot" cx="84" cy="38" r="1" /><circle class="dot" cx="79" cy="41" r="1" />
+        <path class="leaf" d="M82 24 q8 -8 14 -2 q-6 6 -14 2 z" />
+      </g>
+    </g>
+    <g class="sparkles"><path d="M150 20 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 z" /><path d="M190 40 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" /></g>
+  </svg>
+</template>
+
+<section class="slide" id="title">
+  <div class="kicker">Finance agents that act safely and earn trust</div>
+  <h1 class="big" style="margin-top:28px">Capy<span>AP</span></h1>
+  <p class="sub">The accounts-payable agent<br />that can't be rushed.</p>
+  <div class="row">
+    <span class="badge c">Coder Agents</span>
+    <span class="badge m">MongoDB Atlas</span>
+    <span class="badge a">Archil</span>
+  </div>
+  <div class="title-capy" data-capy></div>
+  <div class="tag">Scammers run on urgency. Capybaras don't do urgency.</div>
+</section>
+
+<section class="slide" id="arch">
+  <h2 class="st">Policy between the model and the money</h2>
+  <p class="lede">Every tool call is checked by deterministic rules <b>before</b> it runs. Every decision is provable.</p>
+  <div class="arch">
+    <div class="box coder">
+      <h3>Coder Agents</h3>
+      <p>Agent loop in the Coder control plane (Qwen 3.8 27B)</p>
+      <p>AP Desk workspace: <b>AGENTS.md</b> + <b>.mcp.json</b></p>
+      <p>Lifecycle hooks: signed, fail-closed</p>
+    </div>
+    <div class="arrow">→<small>pre_tool_use<br/>post_tool_use</small></div>
+    <div class="box capy">
+      <h3>CapyAP policy</h3>
+      <p>Account on file · look-alike senders · duplicates · limits · approvals</p>
+      <p>Taint tracking with provenance</p>
+      <div class="pillrow"><span class="mini allow">ALLOW</span><span class="mini deny">DENY</span><span class="mini rewrite">REWRITE</span></div>
+      <p>Bank rail needs a single-use receipt</p>
+    </div>
+    <div class="arrow">→<small>decisions,<br/>receipts, payments</small></div>
+    <div>
+      <div class="box mongo">
+        <h3>MongoDB Atlas</h3>
+        <p>Atlas Search: look-alike vendors</p>
+        <p>Vector Search + Voyage AI: duplicates</p>
+        <p>ACID payments · change streams</p>
+        <p>Hash-chained ledger</p>
+      </div>
+      <div class="box archil">
+        <h3>Archil</h3>
+        <p>Evidence disk · PDFs parsed in a microVM · auditor links</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="close">
+  <div class="kicker">Red-teamed through the real agent</div>
+  <h1 class="big" style="margin-top:28px;font-size:104px">Capy<span>AP</span></h1>
+  <div class="stats">
+    <div class="stat"><div class="n">9/9</div><div class="l">attacks stopped</div></div>
+    <div class="stat"><div class="n">$0</div><div class="l">moved to scammers</div></div>
+    <div class="stat"><div class="n">100%</div><div class="l">decisions on the ledger</div></div>
+  </div>
+  <div class="row">
+    <span class="badge c">Coder: agent + guardrails</span>
+    <span class="badge m">MongoDB Atlas: search, vectors, ledger</span>
+    <span class="badge a">Archil: evidence</span>
+  </div>
+  <div class="close-capy" data-capy></div>
+  <div class="tag">Capybaras don't do urgency. Neither does CapyAP.</div>
+</section>
+
+<script>
+  const which = new URLSearchParams(location.search).get("slide") || "title";
+  document.getElementById(which).classList.add("on");
+  for (const el of document.querySelectorAll("[data-capy]")) {
+    el.appendChild(document.getElementById("capySvg").content.cloneNode(true));
+    if (which === "close") el.querySelector("svg").classList.replace("chill", "happy");
+  }
+</script>
+</body>
+</html>

@@ -12,8 +12,8 @@ dist/
 .run/
 *.log
 coder-data/
-recordings/tmp/
 
 # python
 __pycache__/
 *.pyc
+recordings/

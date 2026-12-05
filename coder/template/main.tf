@@ -34,6 +34,12 @@ variable "workspace_image" {
   default = "codercom/enterprise-base:ubuntu"
 }
 
+variable "host_network" {
+  description = "Linux: share the host network. Docker Desktop (Mac/Windows): set to false and reach the host as host.docker.internal."
+  type        = bool
+  default     = true
+}
+
 provider "docker" {}
 
 data "coder_provisioner" "me" {}
@@ -42,6 +48,8 @@ data "coder_workspace_owner" "me" {}
 
 locals {
   desk = "/home/coder/ap-desk"
+  # On a bridge network the workspace reaches Coder through host.docker.internal instead of localhost.
+  init_script = var.host_network ? coder_agent.main.init_script : replace(coder_agent.main.init_script, "/localhost|127\\.0\\.0\\.1/", "host.docker.internal")
   mcp_json = jsonencode({
     mcpServers = {
       capyap = {
@@ -87,8 +95,15 @@ resource "docker_container" "workspace" {
   image    = var.workspace_image
   name     = "coder-${data.coder_workspace_owner.me.name}-${lower(data.coder_workspace.me.name)}"
   hostname = data.coder_workspace.me.name
-  # Host networking so the workspace reaches the local Coder and CapyAP services in this demo.
-  network_mode = "host"
-  entrypoint   = ["sh", "-c", coder_agent.main.init_script]
-  env          = ["CODER_AGENT_TOKEN=${coder_agent.main.token}"]
+  # Reach the local Coder and CapyAP services: host networking on Linux, host.docker.internal elsewhere.
+  network_mode = var.host_network ? "host" : "bridge"
+  dynamic "host" {
+    for_each = var.host_network ? [] : [1]
+    content {
+      host = "host.docker.internal"
+      ip   = "host-gateway"
+    }
+  }
+  entrypoint = ["sh", "-c", local.init_script]
+  env        = ["CODER_AGENT_TOKEN=${coder_agent.main.token}"]
 }

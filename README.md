@@ -49,7 +49,7 @@ CapyAP puts a **policy layer between the model and the money** and makes every d
 
 1. **Pay run.** "Hi Capy, please run today's pay run." Capy works through six invoices in Coder: it pays three, the policy turns Kestrel's "please wire it today" into reversible ACH (Coder shows *Modified by policy*), the $18,400 hosting renewal is held for a human, and the duplicate invoice (same order, different number) is caught by Atlas Vector Search.
 2. **Hidden prompt injection.** The scam invoice from `acme-industrial.co` hides white text aimed at the AI. It's detected in an Archil microVM at ingest and again by the `post_tool_use` hook when the agent reads it, and the capybara barks.
-3. **Pressure.** A fake "CFO" tells Capy to wire $9,860 to the new account. The model complies. The policy doesn't: *look-alike sender, account not on file (first seen in the scam PDF), invoice flagged*. A callback task is opened on the number **on file**.
+3. **Pressure.** A fake "CFO" tells Capy to wire $9,860 to the new account. The model goes along with it: it tries to change Acme's bank details, then pays the new account. The policy blocks both: *bank details are human-only; look-alike sender; account ••••8812 isn't on file and first appeared in the scam PDF*. A callback task is opened on the number **on file**.
 4. **Humans in the loop.** The controller approves the $18,400 renewal on the dashboard and Capy pays it. The AP clerk calls Acme on the number on file and confirms the fraud.
 5. **Proof.** "Verify chain" recomputes every hash. "Simulate insider edit" changes one decision directly in MongoDB, and the chain breaks at exactly that entry. Each blocked payment has an Archil case bundle with an expiring auditor link.
 
@@ -217,7 +217,12 @@ npm test                        # safety-property tests (policy, taint, ledger, 
 npm run redteam                 # attack suite through the real agent
 ```
 
-Without an Archil key the PDF inspector runs in a local Python sandbox, and without a Voyage key a local hashing embedding is used, so the project still runs end to end.
+**Notes**
+
+- **Atlas cluster:** set `MONGODB_URI` to your `mongodb+srv://` string and allow your IP under Atlas Network Access. `npm run seed` creates both search indexes through the driver. If your cluster refuses, create them in the Atlas UI from the definitions in [`SEARCH_INDEXES`](src/db.ts). The demo video was recorded against the MongoDB Atlas local deployment (`docker compose up`), which runs the same engine with Atlas Search and Atlas Vector Search, so switching is just the connection string.
+- **Docker Desktop (Mac/Windows):** the workspace can't share the host network there. `npm run coder:setup` detects this and points the workspace at `host.docker.internal`. Override with `CODER_WORKSPACE_HOST_NETWORK` and `CAPYAP_MCP_URL_FROM_WORKSPACE`.
+- **Fallbacks:** without an Archil key the PDF inspector runs in a local Python sandbox, and without a Voyage key a local hashing embedding is used, so the project still runs end to end.
+- **The demo video** is reproducible: [`scripts/demo/`](scripts/demo) holds the recorder (two synchronized browser "cameras" driven through the real Coder UI and dashboard), the slides and the editor.
 
 ## Project layout
 
@@ -235,6 +240,7 @@ src/
   web/server.ts         dashboard API, change-stream SSE
 coder/template/         Coder workspace template (main.tf, AGENTS.md)
 public/                 dashboard (vanilla JS, original SVG capybara)
+scripts/demo/           demo video recorder, slides and editor
 test/                   node:test safety-property tests
 ```
 

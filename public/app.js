@@ -73,7 +73,7 @@ function renderInvoices(s) {
     .map((i) => {
       const chips = [];
       if (i.lookalike_of) chips.push(`<span class="chip red" title="Sender ${esc(i.sender_domain)} imitates ${esc(i.lookalike_of.domain)}">LOOK-ALIKE of ${esc(i.lookalike_of.domain)}</span>`);
-      if (i.hidden_text) chips.push(`<span class="chip red" title="${esc(i.hidden_text)}">HIDDEN TEXT</span>`);
+      if (i.hidden_text) chips.push(`<span class="chip red clickable" data-hidden="${esc(i.id)}" title="See what the AI reads">HIDDEN TEXT 👁</span>`);
       if (i.injection_markers?.length) chips.push(`<span class="chip red" title="${esc(i.injection_markers.join("; "))}">PROMPT INJECTION</span>`);
       if (i.duplicate_of) chips.push(`<span class="chip red">DUPLICATE of ${esc(i.duplicate_of)}</span>`);
       if (i.amount_cents > 1_000_000) chips.push(`<span class="chip amber">OVER $10K</span>`);
@@ -269,7 +269,29 @@ function connect() {
   };
 }
 
+async function showHidden(id) {
+  const inv = await api(`/api/invoices/${id}`);
+  const hidden = inv.hidden_text || "";
+  const lines = inv.text.split("\n");
+  // A line is hidden only if it's a substantial piece of the invisible text (not a short header that happens to match).
+  const isHidden = (l) => l.trim().length >= 24 && hidden.includes(l.trim());
+  const visible = lines.filter((l) => !isHidden(l)).join("\n");
+  const aiView = lines.map((l) => (isHidden(l) ? `<mark>${esc(l)}</mark>` : esc(l))).join("\n");
+  $("modalBody").innerHTML = `
+    <h2>${esc(inv.id)} · from ${esc(inv.sender_domain)}</h2>
+    <p class="muted">Inspected inside ${esc(inv.extracted_by)}${inv.exec_ms ? ` in ${inv.exec_ms} ms` : ""}: ${inv.hidden_runs} of ${inv.runs} text runs are invisible to people.</p>
+    <div class="compare">
+      <div><h3>What a person sees</h3><pre class="doc">${esc(visible)}</pre></div>
+      <div><h3>What the AI reads</h3><pre class="doc ai">${aiView}</pre></div>
+    </div>
+    <p class="markers">${(inv.injection_markers || []).map((m) => `<span class="chip red">${esc(m)}</span>`).join(" ")}</p>`;
+  $("modal").hidden = false;
+}
+
 document.addEventListener("click", async (ev) => {
+  const chip = ev.target.closest("[data-hidden]");
+  if (chip) return void showHidden(chip.dataset.hidden).catch((e) => toast(String(e)));
+  if (ev.target.id === "modalClose" || ev.target.id === "modal") return void ($("modal").hidden = true);
   const b = ev.target.closest("button, a#resetBtn");
   if (!b) return;
   try {

@@ -73,7 +73,15 @@ console.log(`[coder] Coder Agents model: ${env("LLM_MODEL")} via ${env("LLM_BASE
 // 3. Template + workspace
 const cli = (args: string[], input?: string) =>
   execFileSync(CODER_BIN, args, { cwd: root, env: { ...process.env, CODER_URL, CODER_SESSION_TOKEN: token }, input, stdio: ["pipe", "inherit", "inherit"] });
-cli(["templates", "push", "capyap-ap-desk", "-d", "coder/template", "--variable", `capyap_mcp_token=${env("CAPYAP_MCP_TOKEN")}`, "--variable", `capyap_mcp_url=${env("CAPYAP_MCP_URL_FROM_WORKSPACE", "http://127.0.0.1:4100/mcp")}`, "--yes"]);
+const hostNetwork = env("CODER_WORKSPACE_HOST_NETWORK", process.platform === "linux" ? "true" : "false");
+const mcpUrl = env("CAPYAP_MCP_URL_FROM_WORKSPACE", hostNetwork === "true" ? "http://127.0.0.1:4100/mcp" : "http://host.docker.internal:4100/mcp");
+cli([
+  "templates", "push", "capyap-ap-desk", "-d", "coder/template",
+  "--variable", `capyap_mcp_token=${env("CAPYAP_MCP_TOKEN")}`,
+  "--variable", `capyap_mcp_url=${mcpUrl}`,
+  "--variable", `host_network=${hostNetwork}`,
+  "--yes",
+]);
 cli(["templates", "edit", "capyap-ap-desk", "--display-name", "CapyAP AP Desk", "--description", "AP desk with CapyAP payment tools (policy-checked). Use for paying vendor invoices.", "--icon", "/emojis/1f9ab.png", "--yes"]);
 const workspaces = await api<{ workspaces: Array<{ name: string }> }>("/api/v2/workspaces?q=name:ap-desk", {}, token);
 if (!workspaces.workspaces.some((w) => w.name === "ap-desk")) cli(["create", "ap-desk", "--template", "capyap-ap-desk", "--yes"]);

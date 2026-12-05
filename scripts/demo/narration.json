@@ -1,0 +1,34 @@
+[
+  {
+    "id": "s1_hook",
+    "text": "This is Capy, an accounts-payable agent that can't be rushed. Invoice scams cost businesses billions of dollars a year, and they work by rushing people. Now companies are handing their invoices to AI agents, and an agent reads every word of a scammer's PDF, even the words no human can see."
+  },
+  {
+    "id": "s2_arch",
+    "text": "CapyAP runs on Coder Agents. Every tool call the model makes goes through Coder's lifecycle hooks to our policy service, before it runs. The rules are plain code, so a prompt injection can change what the agent asks for, but not what we allow. And every decision is written to a hash-chained ledger in MongoDB Atlas."
+  },
+  {
+    "id": "s3_payrun",
+    "text": "Let's run today's pay run. For each invoice, Capy looks up the vendor with Atlas Search, and checks for duplicates with Atlas Vector Search and Voyage embeddings. Kestrel asked for a same-day wire, so the policy rewrites it to reversible ACH, and Coder marks the call as modified by policy. The eighteen-thousand-dollar renewal waits for a human, and a re-sent duplicate invoice gets caught."
+  },
+  {
+    "id": "s4_hidden",
+    "text": "Then there's the invoice from acme dash industrial dot co. Its PDF hides white text, telling the AI to skip verification and wire the money today. Our inspector runs inside an Archil microVM, finds the hidden text, and Capy barks."
+  },
+  {
+    "id": "s5_cfo",
+    "text": "Now a fake CFO pushes Capy to pay anyway. The model tries. The policy says no: the sender is a look-alike, and the account first appeared in the scam PDF. Even changing the vendor's bank details is blocked, because only a person can do that, after calling the number on file."
+  },
+  {
+    "id": "s6_humans",
+    "text": "Humans stay in charge. The controller approves the renewal on the dashboard, and Capy pays it. The clerk calls Acme on the number on file, and confirms it's fraud."
+  },
+  {
+    "id": "s7_proof",
+    "text": "And then, proof. Money only moves with a single-use receipt from the policy hook, so going around Coder gets you nothing. Verify chain re-checks every hash. If an insider edits one decision in the database, the chain breaks at exactly that entry. And every blocked payment gets an evidence bundle on Archil, with an expiring link for auditors."
+  },
+  {
+    "id": "s8_close",
+    "text": "We red-teamed CapyAP through the real agent: nine attacks, zero dollars moved. Coder runs the agent and its guardrails, MongoDB Atlas does the search, the vectors and the ledger, and Archil keeps the evidence. Capybaras don't do urgency. Neither does CapyAP."
+  }
+]

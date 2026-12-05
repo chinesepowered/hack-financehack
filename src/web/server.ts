@@ -210,6 +210,24 @@ export function buildApp(): express.Express {
 
   app.get("/api/ledger/verify", async (_req, res) => res.json(await verifyChain()));
 
+  app.get("/api/invoices/:id", async (req, res) => {
+    const inv = await col.invoices().findOne({ _id: req.params.id }, { projection: { embedding: 0 } });
+    if (!inv) return void res.status(404).json({ error: "No such invoice" });
+    const meta = (inv as unknown as { inspection_meta?: { exec_ms?: number; hidden_runs?: number; runs?: number } }).inspection_meta ?? {};
+    res.json({
+      id: inv._id,
+      sender_domain: inv.sender_domain,
+      text: inv.text,
+      hidden_text: inv.hidden_text,
+      injection_markers: inv.injection_markers,
+      extracted_by: inv.extracted_by,
+      exec_ms: meta.exec_ms ?? null,
+      runs: meta.runs ?? null,
+      hidden_runs: meta.hidden_runs ?? null,
+      pdf_sha256: inv.evidence.pdf_sha256,
+    });
+  });
+
   // Demo only: simulate an insider editing a decision directly in the database.
   app.post("/api/demo/tamper", async (_req, res) => {
     const target = (await col.ledger().findOne({ kind: "policy.decision", decision: "deny" }, { sort: { seq: 1 } })) ?? (await col.ledger().findOne({}, { sort: { seq: -1 } }));
