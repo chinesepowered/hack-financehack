@@ -24,7 +24,7 @@ export async function me(): Promise<{ id: string; organization_ids: string[] }> 
 export async function workspaceId(name: string): Promise<string> {
   const res = await call<{ workspaces: Array<{ id: string; name: string }> }>(`/api/v2/workspaces?q=${encodeURIComponent(`name:${name}`)}`);
   const ws = res.workspaces.find((w) => w.name === name);
-  if (!ws) throw new Error(`No Coder workspace named ${name}. Run npm run coder:setup first.`);
+  if (!ws) throw new Error(`No Coder workspace named ${name}. Run pnpm coder:setup first.`);
   return ws.id;
 }
 

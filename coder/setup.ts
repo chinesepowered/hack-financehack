@@ -4,7 +4,7 @@
  *   2. register the OpenAI-compatible LLM provider and default model for Coder Agents
  *   3. push the capyap-ap-desk workspace template and create the ap-desk workspace
  *
- * Usage: npm run coder:setup   (reads .env; needs the `coder` CLI on PATH or CODER_BIN)
+ * Usage: pnpm coder:setup   (reads .env; needs the `coder` CLI on PATH or CODER_BIN)
  */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";

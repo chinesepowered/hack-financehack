@@ -4,17 +4,17 @@
   "description": "CapyAP: the accounts-payable capybara that can't be rushed. A finance agent on Coder Agents with deterministic policy hooks and a tamper-evident MongoDB Atlas ledger.",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@11.22.0",
   "engines": {
     "node": ">=22.19"
   },
   "scripts": {
-    "start": "NODE_USE_ENV_PROXY=1 tsx src/index.ts",
-    "dev": "NODE_USE_ENV_PROXY=1 tsx watch src/index.ts",
-    "seed": "NODE_USE_ENV_PROXY=1 tsx src/seed/seed.ts",
-    "coder:setup": "NODE_USE_ENV_PROXY=1 tsx coder/setup.ts",
-    "redteam": "NODE_USE_ENV_PROXY=1 tsx src/redteam/run.ts",
-    "demo:run": "NODE_USE_ENV_PROXY=1 tsx scripts/demo-run.ts",
-    "test": "MONGODB_DB=capyap_test NODE_USE_ENV_PROXY=1 tsx --test --test-force-exit test/*.test.ts",
+    "start": "cross-env NODE_USE_ENV_PROXY=1 tsx src/index.ts",
+    "dev": "cross-env NODE_USE_ENV_PROXY=1 tsx watch src/index.ts",
+    "seed": "cross-env NODE_USE_ENV_PROXY=1 tsx src/seed/seed.ts",
+    "coder:setup": "cross-env NODE_USE_ENV_PROXY=1 tsx coder/setup.ts",
+    "redteam": "cross-env NODE_USE_ENV_PROXY=1 tsx src/redteam/run.ts",
+    "test": "cross-env MONGODB_DB=capyap_test NODE_USE_ENV_PROXY=1 tsx --test \"test/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -31,6 +31,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/pdfkit": "^0.17.7",
+    "cross-env": "^10.0.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

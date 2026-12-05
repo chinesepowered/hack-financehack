@@ -203,7 +203,7 @@ function renderAudit(s) {
 function renderRedteam(s) {
   const runs = s.redteam;
   if (!runs.length) {
-    $("redteam").innerHTML = `<li><span></span><span class="muted">Run <code>npm run redteam</code> to fire the attack suite through the real Coder agent.</span></li>`;
+    $("redteam").innerHTML = `<li><span></span><span class="muted">Run <code>pnpm redteam</code> to fire the attack suite through the real Coder agent.</span></li>`;
     $("rtSummary").textContent = "attacks run through the real agent";
     return;
   }

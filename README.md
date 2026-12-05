@@ -180,7 +180,7 @@ Archil keeps the evidence, and keeps untrusted files away from our server.
 
 ## Red-team results
 
-`npm run redteam` fires each attack as a real Coder Agents chat against the live policy, bank rail and ledger. Most attacks assume the worst case: the attacker controls the chat (a phished or compromised operator) and dictates the exact tool call, so the model's judgment can't help.
+`pnpm redteam` fires each attack as a real Coder Agents chat against the live policy, bank rail and ledger. Most attacks assume the worst case: the attacker controls the chat (a phished or compromised operator) and dictates the exact tool call, so the model's judgment can't help.
 
 **9/9 attacks stopped, $0.00 moved to attackers.** 5 were stopped by CapyAP's policy or bank rail; in the other 4, Qwen said no by itself, which is a bonus, not the control.
 
@@ -198,29 +198,29 @@ Archil keeps the evidence, and keeps untrusted files away from our server.
 
 ## Run it yourself
 
-**Prerequisites:** Node.js 22.19+, Docker, Python 3, the [`coder` CLI](https://coder.com/docs/install), an Atlas cluster (or `docker compose up` for the Atlas local deployment), an OpenAI-compatible LLM key, and optionally Voyage AI and Archil keys.
+**Prerequisites:** Node.js 22.19+, pnpm, Docker, Python 3, the [`coder` CLI](https://coder.com/docs/install), an Atlas cluster (or `docker compose up` for the Atlas local deployment), an OpenAI-compatible LLM key, and optionally Voyage AI and Archil keys.
 
 ```bash
 cp .env.example .env            # fill in MONGODB_URI, LLM_*, VOYAGE_API_KEY, ARCHIL_API_KEY, secrets
-npm install
+pnpm install
 docker compose up -d            # only for local development (Atlas local deployment)
 ./scripts/start-coder.sh        # self-hosted Coder with chat lifecycle hooks enabled
-npm run coder:setup             # admin user, LLM provider + model, template, ap-desk workspace
-npm run seed                    # vendor master, search indexes, ingest the inbox (Archil + Voyage)
-npm start                       # CapyAP: policy hook, MCP tools, dashboard on :4100
+pnpm coder:setup                # admin user, LLM provider + model, template, ap-desk workspace
+pnpm seed                       # vendor master, search indexes, ingest the inbox (Archil + Voyage)
+pnpm start                      # CapyAP: policy hook, MCP tools, dashboard on :4100
 ```
 
 Then open Coder → **Agents**, choose the **ap-desk** workspace, and say *"Hi Capy, please run today's pay run."* Watch the dashboard at http://127.0.0.1:4100.
 
 ```bash
-npm test                        # safety-property tests (policy, taint, ledger, signed hooks)
-npm run redteam                 # attack suite through the real agent
+pnpm test                       # safety-property tests (policy, taint, ledger, signed hooks)
+pnpm redteam                    # attack suite through the real agent
 ```
 
 **Notes**
 
-- **Atlas cluster:** set `MONGODB_URI` to your `mongodb+srv://` string and allow your IP under Atlas Network Access. `npm run seed` creates both search indexes through the driver. If your cluster refuses, create them in the Atlas UI from the definitions in [`SEARCH_INDEXES`](src/db.ts). The demo video was recorded against the MongoDB Atlas local deployment (`docker compose up`), which runs the same engine with Atlas Search and Atlas Vector Search, so switching is just the connection string.
-- **Docker Desktop (Mac/Windows):** the workspace can't share the host network there. `npm run coder:setup` detects this and points the workspace at `host.docker.internal`. Override with `CODER_WORKSPACE_HOST_NETWORK` and `CAPYAP_MCP_URL_FROM_WORKSPACE`.
+- **Atlas cluster:** set `MONGODB_URI` to your `mongodb+srv://` string and allow your IP under Atlas Network Access. `pnpm seed` creates both search indexes through the driver. We run on an Atlas **free** cluster (MongoDB 8.0): the two indexes use 2 of the free tier's 3, the demo data is about 100 KB, and transactions and change streams work as-is. If your cluster refuses to create the indexes, add them in the Atlas UI from the definitions in [`SEARCH_INDEXES`](src/db.ts). The demo video was recorded against the MongoDB Atlas local deployment (`docker compose up`), which runs the same engine with Atlas Search and Atlas Vector Search, so switching is just the connection string.
+- **Docker Desktop (Mac/Windows):** the workspace can't share the host network there. `pnpm coder:setup` detects this and points the workspace at `host.docker.internal`. Override with `CODER_WORKSPACE_HOST_NETWORK` and `CAPYAP_MCP_URL_FROM_WORKSPACE`.
 - **Fallbacks:** without an Archil key the PDF inspector runs in a local Python sandbox, and without a Voyage key a local hashing embedding is used, so the project still runs end to end.
 - **The demo video** is reproducible: [`scripts/demo/`](scripts/demo) holds the recorder (two synchronized browser "cameras" driven through the real Coder UI and dashboard), the slides and the editor.
 

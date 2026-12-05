@@ -17,8 +17,28 @@ export interface RailResult {
   payment?: Payment;
 }
 
+/**
+ * Hash of the fields that decide where money goes, normalized the same way on both
+ * sides: the hook sees the model's raw arguments, the tool sees them after schema
+ * defaults (rail = "ach"), and a memo or formatting difference must not matter.
+ */
+export function receiptHash(tool: string, input: Record<string, unknown>): string {
+  const fields =
+    tool === "pay_invoice"
+      ? {
+          invoice_id: String(input.invoice_id ?? "").trim().toUpperCase(),
+          pay_to_account: digitsOnly(String(input.pay_to_account ?? "")),
+          amount_cents: Math.round(Number(input.amount ?? NaN) * 100),
+          rail: String(input.rail ?? "ach").toLowerCase(),
+        }
+      : tool === "request_callback_verification"
+        ? { vendor_id: String(input.vendor_id ?? ""), phone_number: digitsOnly(String(input.phone_number ?? "")) }
+        : input;
+  return sha256Hex(canonicalJson({ tool, ...fields }));
+}
+
 export async function redeemReceipt(tool: string, input: Record<string, unknown>) {
-  const inputHash = sha256Hex(canonicalJson(input));
+  const inputHash = receiptHash(tool, input);
   const receipt = await col.receipts().findOneAndUpdate(
     { tool, input_hash: inputHash, consumed_at: null, expires_at: { $gt: new Date() } },
     { $set: { consumed_at: new Date() } },

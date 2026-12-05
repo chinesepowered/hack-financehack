@@ -1,5 +1,5 @@
 /**
- * Safety-property tests. Run against a scratch database:  MONGODB_DB=capyap_test npm test
+ * Safety-property tests. Run against a scratch database:  MONGODB_DB=capyap_test pnpm test
  */
 process.env.MONGODB_DB = process.env.MONGODB_DB === "capyap" || !process.env.MONGODB_DB ? "capyap_test" : process.env.MONGODB_DB;
 process.env.CODER_CHAT_HOOK_SECRET = "test-secret-test-secret-test-secret-0123456789";
@@ -179,7 +179,9 @@ describe("Coder hook endpoint", () => {
       const forged = await dispatch(port, "pre_tool_use", { tool_use_id: "call-2", tool_name: "capyap__pay_invoice", tool_input: { invoice_id: "INV-OK" } }, true);
       assert.equal(forged.status, 401);
     } finally {
-      server.close();
+      // Drop keep-alive sockets too, or the process can't exit cleanly.
+      server.closeAllConnections();
+      await new Promise((resolve) => server.close(resolve));
     }
   });
 });

@@ -6,7 +6,8 @@ import { writeCaseBundle } from "../evidence/archil.js";
 import { appendLedger } from "../ledger.js";
 import { baseToolName, evaluateToolCall, type PolicyOutcome } from "../policy/engine.js";
 import { detectInjection, extractIdentifiers, recordTaint } from "../policy/taint.js";
-import { canonicalJson, digitsOnly, sha256Hex } from "../util.js";
+import { receiptHash } from "../bank/bank.js";
+import { digitsOnly, sha256Hex } from "../util.js";
 
 /**
  * Consumer for Coder's chat lifecycle hooks (experiment `agent-lifecycle-hooks`).
@@ -160,7 +161,7 @@ async function onPreToolUse(h: HookRequest): Promise<{ response: HookResponse; l
     await col.receipts().replaceOne(
       { _id: `${h.meta.chat_id}:${toolUseId}` },
       {
-        input_hash: sha256Hex(canonicalJson(finalInput)),
+        input_hash: receiptHash(tool, finalInput),
         tool,
         input: finalInput,
         chat_id: h.meta.chat_id,
