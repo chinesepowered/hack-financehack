@@ -1,0 +1,11 @@
+# Local development stack. In production, point MONGODB_URI at your Atlas cluster instead.
+services:
+  mongodb:
+    # MongoDB Atlas local deployment: same engine plus Atlas Search and Atlas Vector Search.
+    image: mongodb/mongodb-atlas-local:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - capyap-mongo:/data/db
+volumes:
+  capyap-mongo:

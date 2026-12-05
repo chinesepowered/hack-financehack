@@ -1,0 +1,19 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# deps / build
+node_modules/
+dist/
+.cache/
+
+# local runtime state
+.run/
+*.log
+coder-data/
+recordings/tmp/
+
+# python
+__pycache__/
+*.pyc

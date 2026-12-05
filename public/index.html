@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CapyAP · the AP clerk that can't be rushed</title>
+  <link rel="icon" href="capy-icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mascot-wrap" id="mascotWrap">
+        <svg id="capy" class="capy chill" viewBox="0 0 230 170" role="img" aria-label="Capy the capybara">
+          <ellipse class="pond" cx="118" cy="150" rx="104" ry="15" />
+          <path class="ripple" d="M30 150 q10 -6 20 0 t20 0" />
+          <path class="ripple r2" d="M160 153 q10 -6 20 0 t20 0" />
+          <g class="body-group">
+            <rect class="leg" x="74" y="122" width="17" height="22" rx="7" />
+            <rect class="leg" x="104" y="126" width="17" height="20" rx="7" />
+            <rect class="leg" x="160" y="126" width="17" height="20" rx="7" />
+            <rect class="leg" x="186" y="122" width="17" height="22" rx="7" />
+            <ellipse class="body" cx="138" cy="102" rx="78" ry="42" />
+            <ellipse class="back" cx="150" cy="84" rx="58" ry="20" />
+            <g class="head">
+              <rect class="skull" x="30" y="46" width="86" height="66" rx="30" />
+              <rect class="snout" x="20" y="74" width="54" height="38" rx="17" />
+              <ellipse class="ear" cx="100" cy="47" rx="9" ry="6" />
+              <ellipse class="nostril" cx="31" cy="86" rx="3.2" ry="2.2" />
+              <ellipse class="nostril" cx="41" cy="84" rx="3.2" ry="2.2" />
+              <path class="mouth" d="M30 100 q8 6 16 0" />
+              <path class="mouth-open" d="M28 98 q10 14 20 0 z" />
+              <path class="eye-closed" d="M70 70 q7 -6 14 0" />
+              <g class="eye-open"><circle cx="77" cy="68" r="5.2" /><circle class="glint" cx="79" cy="66" r="1.6" /></g>
+              <path class="eye-happy" d="M70 71 q7 -9 14 0" />
+              <ellipse class="blush" cx="66" cy="88" rx="7" ry="4" />
+            </g>
+            <g class="yuzu">
+              <circle cx="80" cy="36" r="12" />
+              <circle class="dot" cx="76" cy="33" r="1" /><circle class="dot" cx="84" cy="38" r="1" /><circle class="dot" cx="79" cy="41" r="1" />
+              <path class="leaf" d="M82 24 q8 -8 14 -2 q-6 6 -14 2 z" />
+            </g>
+          </g>
+          <g class="bark">
+            <path class="bubble" d="M150 8 h70 a10 10 0 0 1 10 10 v20 a10 10 0 0 1 -10 10 h-46 l-12 12 l2 -12 h-14 a10 10 0 0 1 -10 -10 v-20 a10 10 0 0 1 10 -10 z" />
+            <text x="187" y="35" text-anchor="middle">BARK!</text>
+          </g>
+          <g class="sparkles"><path d="M150 20 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 z" /><path d="M190 40 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" /></g>
+        </svg>
+      </div>
+      <div>
+        <h1>Capy<span>AP</span></h1>
+        <p class="tagline">The accounts-payable agent that can't be rushed.</p>
+        <p class="speech" id="speech">Soaking in the hot spring. Waiting for invoices…</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="pills" id="pills"></div>
+      <label class="kill" title="Freeze every payment, instantly">
+        <input type="checkbox" id="killSwitch" />
+        <span class="track"><span class="thumb"></span></span>
+        <span class="kill-label">Kill switch</span>
+      </label>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <main class="grid">
+    <section class="card invoices">
+      <div class="card-head">
+        <h2>AP inbox</h2>
+        <span class="muted" id="company"></span>
+      </div>
+      <table>
+        <thead><tr><th>Invoice</th><th>From</th><th class="num">Amount</th><th>Status</th><th>Signals</th><th></th></tr></thead>
+        <tbody id="invoiceRows"></tbody>
+      </table>
+    </section>
+
+    <section class="card human">
+      <div class="card-head"><h2>Needs a human</h2><span class="muted">Elder Capy's desk</span></div>
+      <div id="humanQueue"></div>
+    </section>
+
+    <section class="card feed">
+      <div class="card-head">
+        <h2>Policy decisions <span class="live-dot"></span></h2>
+        <span class="muted">every tool call the agent makes, via Coder hooks</span>
+      </div>
+      <ol id="feed"></ol>
+    </section>
+
+    <section class="card taint">
+      <div class="card-head"><h2>Untrusted data</h2><span class="muted">identifiers seen in emails &amp; PDFs</span></div>
+      <ul id="taint"></ul>
+    </section>
+
+    <section class="card audit">
+      <div class="card-head"><h2>Tamper-evident ledger</h2><span class="muted">MongoDB Atlas, hash-chained</span></div>
+      <div id="chain"></div>
+      <div class="audit-actions">
+        <button id="verifyBtn" class="btn">Verify chain</button>
+        <button id="tamperBtn" class="btn ghost danger" title="Demo: edit a decision directly in the database">Simulate insider edit</button>
+      </div>
+      <h3>Case files for auditors</h3>
+      <ul id="cases" class="cases"></ul>
+    </section>
+
+    <section class="card redteam">
+      <div class="card-head"><h2>Red-team scoreboard</h2><span class="muted" id="rtSummary">attacks run through the real agent</span></div>
+      <ul id="redteam"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <span>CapyAP · Coder Agents + MongoDB Atlas + Archil</span>
+    <span id="stack"></span>
+    <a href="#" id="resetBtn">Reset demo</a>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
