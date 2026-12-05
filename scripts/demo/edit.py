@@ -62,9 +62,28 @@ def label_filter(text):
 OFFSET = {}
 
 
+def modal_open_time(src, around):
+    """Finds when the hidden-text popup appears in the dashboard video (centre of the frame turns off-white)."""
+    start = max(0.0, around - 14.0)
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-ss", f"{start:.2f}", "-t", "16", "-i", src, "-vf", "fps=8,crop=200:100:700:400,scale=1:1,format=gray", "-f", "rawvideo", "-"],
+        capture_output=True,
+    ).stdout
+    for i, value in enumerate(raw):
+        if value < 250:
+            return start + i / 8.0
+    return None
+
+
 def camera_offset(src):
     if src not in OFFSET:
-        OFFSET[src] = max(0.0, M["end"] + 0.2 - duration(src))
+        offset = max(0.0, M["end"] + 0.2 - duration(src))
+        if src.endswith("dash.webm"):
+            # Closing the browser takes a variable time, so anchor the dashboard camera on a visible event.
+            seen = modal_open_time(src, M["hidden_modal"] - offset)
+            if seen is not None:
+                offset = M["hidden_modal"] - seen
+        OFFSET[src] = offset
     return OFFSET[src]
 
 
@@ -158,16 +177,19 @@ modal = os.path.join(RAW, "modal.webm")
 if os.path.exists(modal):
     scenes.append(("s4_hidden", [clip(modal, 2.9, duration(modal) - 0.8, t, "s4", "Inspected in an Archil microVM", raw_times=True)]))
 else:
-    scenes.append(("s4_hidden", [clip(dash, M["hidden_modal"] - 2.0, M["hidden_modal_closed"] - 0.3, t, "s4", "Inspected in an Archil microVM")]))
+    scenes.append(("s4_hidden", [clip(dash, M["hidden_modal"] - 1.5, M["hidden_modal_closed"] - 1.0, t, "s4", "Inspected in an Archil microVM")]))
 
 # 5. Fake CFO: the agent tries, the policy says no.
 t = dur["s5_cfo"]
-# Order follows the narration: CFO pushes -> payment denied (dashboard rules) -> bank change blocked (Coder).
+# Order follows the narration and the real sequence: CFO pushes -> bank change blocked -> payment blocked.
+# Coder shows each lifecycle-hook message for about a second before new text pushes it up, so we freeze on it.
 bank = event("policy.decision", decision="deny", tool="update_vendor_bank_details", after=M["cfo_sent"], default=M["cfo_sent"] + 25.0)
+pay = event("policy.decision", decision="deny", tool="pay_invoice", after=M["cfo_sent"], default=M["cfo_done"] - 6.0)
 scenes.append(("s5_cfo", [
-    clip(coder, M["cfo_sent"] - 6.0, bank - 1.0, t * 0.30, "s5a", LBL_CODER + " · time-lapse"),
-    clip(dash, M["dash_feed_deny"], M["dash_feed_deny"] + 7.0, t * 0.38, "s5b", "Policy decisions · deterministic rules"),
-    clip(coder, bank - 1.0, bank + 6.0, t * 0.32, "s5c", LBL_CODER),
+    clip(coder, M["cfo_sent"] - 6.0, bank - 1.5, t * 0.22, "s5a", LBL_CODER + " · time-lapse"),
+    clip(coder, bank - 1.5, bank + 0.2, t * 0.30, "s5b", LBL_CODER),
+    clip(coder, pay - 1.2, pay + 0.3, t * 0.22, "s5c", LBL_CODER),
+    clip(dash, M["dash_feed_deny"], M["dash_feed_deny"] + 7.0, t * 0.26, "s5d", "Policy decisions · deterministic rules"),
 ]))
 
 # 6. Humans in the loop.
@@ -195,6 +217,7 @@ scenes.append(("s8_close", [
     still(os.path.join(REC, "slides", "close.png"), t * 0.58, "s8b"),
 ]))
 
+print("camera offsets:", {os.path.basename(k): round(v, 2) for k, v in OFFSET.items()})
 finals = []
 for seg, parts in scenes:
     video = concat(parts, f"{seg}_v") if len(parts) > 1 else parts[0]

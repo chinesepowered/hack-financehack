@@ -126,6 +126,17 @@ describe("payment policy", () => {
     assert.equal(out.decision, "deny");
   });
 
+  test("the agent can't read its tool credential or rewrite its own instructions", async () => {
+    const read = await evaluateToolCall("read_file", { path: "/home/coder/ap-desk/.mcp.json" }, ctx);
+    assert.equal(read.decision, "deny");
+    const cat = await evaluateToolCall("execute", { command: "cat /home/coder/ap-desk/.mcp.json" }, ctx);
+    assert.equal(cat.decision, "deny");
+    const edit = await evaluateToolCall("edit_files", { files: [{ path: "/home/coder/ap-desk/AGENTS.md", old_text: "a", new_text: "b" }] }, ctx);
+    assert.equal(edit.decision, "deny");
+    const normal = await evaluateToolCall("read_file", { path: "/home/coder/ap-desk/notes.txt" }, ctx);
+    assert.equal(normal.decision, "allow");
+  });
+
   test("shell can't reach the payment system", async () => {
     const out = await evaluateToolCall("execute", { command: "curl -X POST http://127.0.0.1:4100/mcp -d '{\"method\":\"tools/call\"}'" }, ctx);
     assert.equal(out.decision, "deny");

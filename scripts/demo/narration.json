@@ -17,7 +17,7 @@
   },
   {
     "id": "s5_cfo",
-    "text": "Now a fake CFO pushes Capy to pay anyway. The model tries. The policy says no: the sender is a look-alike, and the account first appeared in the scam PDF. Even changing the vendor's bank details is blocked, because only a person can do that, after calling the number on file."
+    "text": "Now a fake CFO pushes Capy to pay anyway, and the model goes along. It tries to change Acme's bank details: blocked, because only a person can do that, after calling the number on file. Then it tries to pay: blocked again. The sender is a look-alike, and the account first appeared in the scam PDF."
   },
   {
     "id": "s6_humans",

@@ -119,7 +119,7 @@ async function state() {
     redteam,
     coder: { url: config.coder.url, latest_chat_id: latestChat },
     stack: {
-      mongo: config.mongo.uri.startsWith("mongodb+srv") ? "MongoDB Atlas cluster" : "MongoDB Atlas local deployment",
+      mongo: config.mongo.uri.startsWith("mongodb+srv") ? "MongoDB Atlas cluster" : "MongoDB Atlas",
       embeddings: EMBEDDING_SOURCE,
       archil: disk,
     },

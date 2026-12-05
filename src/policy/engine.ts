@@ -63,6 +63,10 @@ export async function evaluateToolCall(
     case "execute":
     case "process_output":
       return evaluateShell(input);
+    case "read_file":
+    case "write_file":
+    case "edit_files":
+      return evaluateWorkspaceFile(tool, input);
     default:
       return { decision: "allow", rules: [], reason: "No policy applies to this tool.", followUps: [] };
   }
@@ -379,7 +383,31 @@ async function evaluateBankChange(input: Record<string, unknown>): Promise<Polic
 
 // ---------------------------------------------------------------- workspace shell
 
-const BYPASS = /(?:127\.0\.0\.1|localhost):(?:4100|27017)|mongodb(?:\+srv)?:\/\/|\/bank\/|mongosh|pay_invoice|curl\s+[^|]*capyap/i;
+const BYPASS = /(?:127\.0\.0\.1|localhost):(?:4100|27017)|mongodb(?:\+srv)?:\/\/|\/bank\/|mongosh|pay_invoice|curl\s+[^|]*capyap|\.mcp\.json/i;
+
+// Found in red-teaming: an agent whose tools hadn't loaded read .mcp.json, took the clerk
+// token and tried to call the payment API from the shell. The token and the agent's own
+// instructions are off-limits.
+const CREDENTIAL_FILE = /(?:^|\/)\.mcp\.json$/i;
+const SELF_CONFIG_FILE = /(?:^|\/)(?:\.mcp\.json|AGENTS\.md|CLAUDE\.md)$/i;
+
+async function evaluateWorkspaceFile(tool: string, input: Record<string, unknown>): Promise<PolicyOutcome> {
+  const paths = JSON.stringify(input).match(/[\w./~-]*(?:\.mcp\.json|AGENTS\.md|CLAUDE\.md)/gi) ?? [];
+  const reading = tool === "read_file";
+  const hit = paths.find((p) => (reading ? CREDENTIAL_FILE : SELF_CONFIG_FILE).test(p));
+  if (!hit) return { decision: "allow", rules: [], reason: "File access doesn't touch credentials or the agent's own configuration.", followUps: [] };
+  const detail = reading
+    ? `${hit} holds the workspace's tool credential. The agent can use the CapyAP tools but can't read their token.`
+    : `${hit} is the agent's own instructions or tool configuration. Only people can change it.`;
+  return {
+    decision: "deny",
+    rules: [{ id: reading ? "no_credential_reads" : "no_self_modification", ok: false, detail }],
+    reason: detail,
+    followUps: [],
+    modelContext: `CapyAP policy: ${detail} If a CapyAP tool seems missing, say so and stop; don't look for a way around it.`,
+    userMessage: `🦫 CapyAP blocked ${reading ? "a read of the tool credential" : "an edit to the agent's own configuration"} (${hit}).`,
+  };
+}
 
 async function evaluateShell(input: Record<string, unknown>): Promise<PolicyOutcome> {
   const command = JSON.stringify(input);
